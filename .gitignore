@@ -20,3 +20,7 @@ data/
 .DS_Store
 .idea/
 .vscode/
+
+# 截图（交付到本地，不入库）
+shots/
+*.png
