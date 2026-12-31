@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平行宇宙之镜 · DecisionEcho</title>
+<style>
+:root{
+  --bg:#0a0f1e; --panel:#111a30; --panel2:#0e1527; --line:#24304d;
+  --text:#e6ecff; --muted:#8b97b8; --faint:#5d6a8c;
+  --a:#22d3ee; --b:#f59e0b;
+  --good:#34d399; --bad:#f87171; --mid:#a78bfa; --calm:#60a5fa; --warn:#fbbf24;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--text);min-height:100vh;
+  background:radial-gradient(1100px 700px at 15% -10%, #1a2a52 0%, transparent 55%),
+             radial-gradient(900px 650px at 100% 0%, #331d4d 0%, transparent 55%),
+             radial-gradient(700px 500px at 50% 110%, #0f2a33 0%, transparent 60%),
+             var(--bg);}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 20px 90px}
+
+header{text-align:center;margin-bottom:22px}
+.badge{display:inline-block;font-size:12px;letter-spacing:2px;color:var(--faint);
+  border:1px solid var(--line);border-radius:999px;padding:5px 14px;margin-bottom:16px}
+h1{font-size:32px;margin:0 0 10px;letter-spacing:2px;font-weight:700}
+h1 .star{color:var(--a)}
+.subtitle{color:var(--muted);font-size:14.5px;line-height:1.8;max-width:640px;margin:0 auto}
+
+.header-bar{display:flex;justify-content:center;margin:16px 0 4px}
+#archiveBtn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:8px 18px;font-size:13px;cursor:pointer;transition:.2s}
+#archiveBtn:hover{border-color:var(--a);color:var(--text)}
+#archivePanel{display:none;margin-bottom:22px}
+.archive-item{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.archive-item:last-child{border-bottom:none}
+.ar-title{font-weight:700;font-size:15px;flex:1;min-width:140px}
+.ar-meta{color:var(--faint);font-size:12.5px}
+.ar-btn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;
+  padding:5px 13px;font-size:12.5px;cursor:pointer;margin-left:8px;transition:.2s}
+.ar-btn.view:hover{border-color:var(--a);color:var(--text)}
+.ar-btn.del:hover{border-color:var(--bad);color:var(--bad)}
+.empty{color:var(--faint);font-size:14px;padding:14px 0}
+
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+  border-radius:16px;padding:26px;margin-bottom:22px}
+.sec{font-size:19px;margin:0 0 6px;font-weight:700}
+.sec-sub{color:var(--faint);font-size:13px;margin:0 0 18px}
+
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 8px}
+textarea,input[type=text],select{width:100%;background:#0a1122;border:1px solid var(--line);border-radius:12px;
+  color:var(--text);font-size:15px;line-height:1.7;padding:14px 16px;resize:vertical;font-family:inherit}
+textarea:focus,input:focus,select:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+textarea{min-height:130px}
+.values-row{margin-top:14px}
+.presets{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.presets .tip{color:var(--faint);font-size:12.5px;margin-right:2px}
+.preset{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:7px 14px;font-size:13px;cursor:pointer;transition:.2s}
+.preset:hover{border-color:var(--a);color:var(--text)}
+.ptag{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;
+  padding:7px 14px;font-size:13px;cursor:pointer;transition:.2s}
+.ptag:hover{border-color:var(--mid);color:var(--text)}
+.ptag.sel{background:rgba(167,139,250,.12);border-color:var(--mid);color:var(--mid)}
+
+/* ---- 工作经历列表 ---- */
+.wh-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.wh-grid{display:grid;grid-template-columns:1fr 1fr 104px auto;gap:8px;align-items:center}
+.wh-grid input{background:#0a1122;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:13.5px;padding:9px 11px;font-family:inherit;width:100%}
+.wh-grid .wh-note{grid-column:1 / 4}
+.wh-del{background:none;border:none;color:var(--faint);cursor:pointer;font-size:18px;padding:0 4px}
+.wh-del:hover{color:var(--bad)}
+.wh-add{margin-top:6px;background:transparent;border:1px dashed var(--line);color:var(--muted);border-radius:10px;padding:9px 14px;font-size:13px;cursor:pointer}
+.wh-add:hover{border-color:var(--mid);color:var(--text)}
+@media(max-width:760px){
+  .wh-grid{grid-template-columns:1fr}
+  .wh-grid .wh-note{grid-column:1}
+}
+.btn-run{margin-top:22px;width:100%;background:linear-gradient(90deg,#0891b2,#22d3ee);border:none;color:#04131a;
+  font-size:16px;font-weight:700;letter-spacing:1px;padding:15px;border-radius:12px;cursor:pointer;transition:.2s}
+.btn-run:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-run:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+#loading{display:none;text-align:center;padding:34px 20px}
+.spinner{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--a);
+  border-radius:50%;margin:0 auto 18px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#stage{color:var(--muted);font-size:15px;min-height:24px}
+
+#error{display:none;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.35);
+  color:#fca5a5;border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:14px}
+
+#result{display:none}
+#skipWrap{display:none;text-align:right;margin:-8px 4px 14px}
+#skip{background:none;border:none;color:var(--faint);font-size:13px;cursor:pointer}
+#skip:hover{color:var(--text)}
+
+.sum-title{font-size:24px;font-weight:700;text-align:center;margin-bottom:18px}
+.sum-opts{display:flex;align-items:stretch;justify-content:center;gap:12px;margin-bottom:18px}
+.opt{flex:1;max-width:320px;border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+.opt.a{border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.05)}
+.opt.b{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.05)}
+.opt-tag{font-size:11px;letter-spacing:1px;opacity:.75;display:block;margin-bottom:6px}
+.opt.a .opt-tag{color:var(--a)} .opt.b .opt-tag{color:var(--b)}
+.opt b{font-size:17px;display:block;margin-bottom:6px}
+.opt-line{color:var(--muted);font-size:13px;line-height:1.6}
+.opt-vs{align-self:center;color:var(--faint);font-size:13px;letter-spacing:1px}
+.sum-values{text-align:center;margin-bottom:16px;font-size:13.5px;color:var(--muted)}
+.chip{display:inline-block;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.3);
+  color:#c4b5fd;border-radius:999px;padding:3px 12px;margin:0 4px;font-size:13px}
+.assump{background:rgba(96,165,250,.06);border:1px dashed rgba(96,165,250,.25);border-radius:12px;
+  padding:12px 16px;font-size:13px;color:var(--muted);line-height:1.9}
+.assump b{color:var(--calm)}
+
+.universe{display:flex;flex-direction:column;gap:14px}
+.u-head{display:grid;grid-template-columns:92px 1fr 1fr;gap:12px;align-items:end}
+.u-spacer{grid-column:1}
+.u-col-title{font-weight:700;font-size:15px;padding-bottom:2px}
+.u-col-title.a{color:var(--a)} .u-col-title.b{color:var(--b)}
+.u-col-sub{font-size:12.5px;color:var(--faint)}
+.u-row{display:grid;grid-template-columns:92px 1fr 1fr;gap:12px;align-items:stretch}
+.u-time{align-self:center;text-align:center;color:var(--faint);font-size:12.5px;letter-spacing:1px}
+.mono-card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel2)}
+.mono-card.a{border-top:3px solid var(--a)}
+.mono-card.b{border-top:3px solid var(--b)}
+.mono-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.horizon{font-size:13px;font-weight:700;opacity:.9}
+.horizon.a{color:var(--a)} .horizon.b{color:var(--b)}
+.tone{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid}
+.tone-good{background:rgba(52,211,153,.12);color:var(--good);border-color:rgba(52,211,153,.35)}
+.tone-bad{background:rgba(248,113,113,.12);color:var(--bad);border-color:rgba(248,113,113,.35)}
+.tone-mid{background:rgba(167,139,250,.12);color:var(--mid);border-color:rgba(167,139,250,.35)}
+.tone-calm{background:rgba(96,165,250,.12);color:var(--calm);border-color:rgba(96,165,250,.35)}
+.tone-warn{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.35)}
+.mono-headline{font-size:15.5px;font-weight:700;margin-bottom:9px;line-height:1.5}
+.mono-text{font-size:14px;line-height:1.9;color:#d4dbf2;min-height:1em}
+.cost-tag{margin-top:12px;font-size:12px;color:var(--faint)}
+.cost-tag .pill{display:inline-block;border:1px dashed var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.ask-link{background:none;border:none;color:var(--faint);font-size:12px;cursor:pointer;padding:0;margin-top:10px;display:block}
+.ask-link:hover{color:var(--a)}
+
+.obs-text{font-size:15.5px;line-height:2;color:#dfe6fb;border-left:3px solid var(--mid);padding-left:16px;margin:6px 0 18px}
+.obs-blind{background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.28);border-radius:12px;
+  padding:12px 16px;font-size:14px;color:#c4b5fd;margin-bottom:10px;line-height:1.8}
+.obs-q{font-size:14.5px;color:var(--warn);line-height:1.8;padding:4px 0}
+
+.legend{font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px}
+.dot.a{background:var(--a)} .dot.b{background:var(--b)}
+.radar{width:100%;max-width:500px;display:block;margin:4px auto 2px}
+.radar-legend{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:8px}
+.rl-item{font-size:13px;color:var(--muted)}
+.rl-dim{margin-right:4px}
+.rl-item b.a{color:var(--a);font-weight:700}
+.rl-item b.b{color:var(--b);font-weight:700}
+.irrev{margin-top:18px;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.25);
+  border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.8;color:#e8dcb8}
+.weighting{margin-top:14px;font-size:14px;color:var(--mid);line-height:1.8}
+
+.val-row{display:grid;grid-template-columns:110px 1fr 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.val-row:last-child{border-bottom:none}
+.val-name{font-size:15px;font-weight:700}
+.val-side .bar{background:#0a1122;border-radius:6px;height:12px;overflow:hidden;margin-bottom:6px}
+.val-side .fill{width:0;height:100%;border-radius:6px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.val-score{font-size:12px;font-weight:700}
+.val-score.a{color:var(--a)} .val-score.b{color:var(--b)}
+.val-note{font-size:13px;color:var(--muted);line-height:1.7;margin-top:2px}
+
+.insights{list-style:none;margin:0;padding:0}
+.insights li{padding:11px 0 11px 26px;position:relative;font-size:14.5px;line-height:1.8;border-bottom:1px solid var(--line)}
+.insights li:last-child{border-bottom:none}
+.insights li::before{content:"✦";position:absolute;left:4px;color:var(--a)}
+
+.rec{background:linear-gradient(180deg,#131f3a,#0f1628);border:1px solid rgba(34,211,238,.3)}
+.rec-lean{font-size:16px;margin:10px 0 12px}
+.lean-badge{display:inline-block;font-weight:700;padding:5px 16px;border-radius:10px;font-size:17px}
+.lean-badge.a{background:rgba(34,211,238,.15);color:var(--a);border:1px solid rgba(34,211,238,.4)}
+.lean-badge.b{background:rgba(245,158,11,.15);color:var(--b);border:1px solid rgba(245,158,11,.4)}
+.lean-badge.cond{background:rgba(167,139,250,.15);color:var(--mid);border:1px solid rgba(167,139,250,.4)}
+.rec-reason{font-size:15px;line-height:1.9;margin-bottom:16px}
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rec-item{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rec-k{font-size:12px;letter-spacing:1px;color:var(--faint);margin-bottom:7px}
+.rec-item div:last-child{font-size:14px;line-height:1.8}
+
+#chat{margin:6px 0 16px;display:flex;flex-direction:column;gap:12px}
+.q{background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.25);border-radius:12px;
+  padding:12px 16px;font-size:14px;align-self:flex-end;max-width:86%;line-height:1.8}
+.a{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;
+  font-size:14px;align-self:flex-start;max-width:86%;line-height:1.9;color:#d4dbf2}
+.a.thinking{color:var(--faint)}
+.a.err{color:#fca5a5;border-color:rgba(248,113,113,.35)}
+.fq-row{display:flex;gap:10px}
+.fq-row input{flex:1}
+.fq-row button{background:linear-gradient(90deg,#0891b2,#22d3ee);border:none;color:#04131a;font-weight:700;
+  border-radius:12px;padding:0 22px;cursor:pointer;font-size:14px;white-space:nowrap}
+.fq-row button:hover{filter:brightness(1.08)}
+
+.disclaimer{margin-top:26px;text-align:center;color:var(--faint);font-size:12.5px;line-height:1.8}
+
+/* ---- 档案：状态徽章 / 回访 ---- */
+.st{display:inline-block;font-size:11px;padding:2px 10px;border-radius:999px;border:1px solid;margin-left:8px;letter-spacing:1px}
+.st-pending{color:var(--warn);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.07)}
+.st-done{color:var(--good);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.07)}
+.ar-due{color:var(--faint);font-size:12px}
+.ar-btn.revisit:hover{border-color:var(--mid);color:var(--mid)}
+
+/* ---- 回访 / 画像 面板 ---- */
+.panel-head{display:flex;justify-content:space-between;align-items:center}
+.panel-close{background:none;border:none;color:var(--faint);font-size:22px;cursor:pointer;line-height:1;padding:0 4px}
+.panel-close:hover{color:var(--text)}
+
+.choice{display:flex;gap:12px;margin:8px 0 20px}
+.choice button{flex:1;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:15px;cursor:pointer;transition:.2s}
+.choice button.on-a{background:rgba(34,211,238,.1);border-color:var(--a);color:var(--a);font-weight:700}
+.choice button.on-b{background:rgba(245,158,11,.1);border-color:var(--b);color:var(--b);font-weight:700}
+
+.slider-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.slider-row:last-child{border-bottom:none}
+.slider-name{width:112px;font-size:14px;color:var(--muted);flex-shrink:0}
+.slider-row input[type=range]{flex:1;accent-color:var(--a)}
+.slider-val{width:34px;text-align:right;font-weight:700;color:var(--text);font-size:15px}
+
+.switch-row{margin:18px 0;font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.switch-row input{accent-color:var(--mid);width:16px;height:16px}
+
+.btn-submit{width:100%;background:linear-gradient(90deg,#7c3aed,#a78bfa);border:none;color:#fff;font-size:16px;font-weight:700;padding:15px;border-radius:12px;cursor:pointer;letter-spacing:1px;transition:.2s}
+.btn-submit:hover{filter:brightness(1.08)}
+.btn-submit:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---- 计分卡 ---- */
+.scard{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:18px}
+.scard h3{margin:0 0 12px;font-size:15px;color:var(--muted);font-weight:700}
+.scard-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.scard-stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:108px}
+.scard-stat b{display:block;font-size:20px;margin-top:4px}
+.scard-stat .k{font-size:11px;color:var(--faint);letter-spacing:1px}
+.delta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.delta-row:last-child{border-bottom:none}
+.delta-row .dim{color:var(--muted)}
+.delta-row .nums{text-align:right}
+.delta-row .pred{color:var(--faint);margin-right:10px}
+.delta-row .act{font-weight:700}
+.delta.pos{color:var(--bad)} .delta.neg{color:var(--good)}
+.hit-true{color:var(--good);font-weight:700}
+.hit-false{color:var(--warn);font-weight:700}
+
+/* ---- 画像 ---- */
+.prof-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.prof-dim{display:grid;grid-template-columns:120px 1fr 70px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prof-dim:last-child{border-bottom:none}
+.prof-dim .bar{background:#0a1122;border-radius:6px;height:12px;overflow:hidden}
+.prof-dim .fill{height:100%;background:linear-gradient(90deg,#7c3aed,#a78bfa);border-radius:6px;transition:width .8s ease}
+.prof-dim .v{font-size:13px;color:var(--muted)}
+.prof-note{margin-top:16px;font-size:13px;color:var(--muted);line-height:1.9}
+.prof-tag{display:inline-block;margin:0 6px 6px 0;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:13px}
+.prof-tag.under{color:var(--bad);border-color:rgba(248,113,113,.4)}
+.prof-tag.over{color:var(--good);border-color:rgba(52,211,153,.4)}
+
+/* ---- 行业情报 ---- */
+.intel-q{font-size:13px;color:var(--calm);font-weight:700;margin:10px 0 6px}
+.intel-item{padding:8px 0;border-bottom:1px solid var(--line)}
+.intel-item:last-child{border-bottom:none}
+.intel-title{font-size:14px;font-weight:700}
+.intel-title a{color:var(--a);text-decoration:none}
+.intel-title a:hover{text-decoration:underline}
+.intel-meta{color:var(--faint);font-size:12px;margin-left:8px;font-weight:400}
+.intel-snip{font-size:13px;color:var(--muted);line-height:1.7;margin-top:3px}
+.intel-note{margin-top:10px;font-size:12px;color:var(--faint)}
+
+@media(max-width:760px){
+  .u-head,.u-row{grid-template-columns:1fr}
+  .u-spacer,.u-time{display:none}
+  .sum-opts{flex-direction:column;align-items:stretch}
+  .opt{max-width:none} .opt-vs{text-align:center}
+  .val-row{grid-template-columns:1fr}
+  .rec-grid{grid-template-columns:1fr}
+  .fq-row{flex-direction:column}
+  .fq-row button{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">THE WAY NOT TAKEN</span>
+    <h1>平行宇宙之镜 <span class="star">✦</span> DecisionEcho</h1>
+    <p class="subtitle">没有谁真的能重来一次。<br>但你可以，在决定之前，先听见两条路上未来的自己——会以什么方式后悔。</p>
+    <div class="header-bar">
+      <button id="archiveBtn">📁 决策档案 <span id="archiveCount"></span></button>
+      <button id="profileBtn">🧬 后悔画像</button>
+      <button id="meBtn">👤 我的信息</button>
+    </div>
+  </header>
+
+  <div class="card" id="archivePanel">
+    <h2 class="sec">📁 我的决策档案</h2>
+    <p class="sec-sub">每一次预演都被留在这里。过段时间回来，看看 AI 当初说的，应验了多少。</p>
+    <div id="archiveList"></div>
+  </div>
+
+  <div class="card" id="revisitPanel" style="display:none">
+    <div class="panel-head">
+      <h2 class="sec">🔮 回访 · 后悔应验</h2>
+      <button class="panel-close" id="revisitClose">×</button>
+    </div>
+    <p class="sec-sub" id="revisitTitle"></p>
+    <label>你最后走了哪条路？</label>
+    <div class="choice" id="revisitChoice">
+      <button id="revA" data-path="A"></button>
+      <button id="revB" data-path="B"></button>
+    </div>
+    <div class="slider-row">
+      <span class="slider-name">总体后悔</span>
+      <input type="range" id="revOverall" min="0" max="10" step="1" value="5">
+      <span class="slider-val" id="revOverallVal">5</span>
+    </div>
+    <label style="margin-top:8px">在每个维度上，你真实的后悔有多重？</label>
+    <div id="revDims"></div>
+    <div class="switch-row">
+      <input type="checkbox" id="revSwitch"> 若能重来，我会换一条路
+    </div>
+    <label for="revLean">你现在的后悔，更偏向哪种？</label>
+    <select id="revLean">
+      <option value="">未说明</option>
+      <option value="action">为做过的事后悔（选了这条路）</option>
+      <option value="inaction">为没做的事后悔（没选那条路）</option>
+      <option value="mixed">两种都有</option>
+      <option value="none">基本不后悔</option>
+    </select>
+    <label for="revReflect" style="margin-top:14px">回访自述（可选）</label>
+    <textarea id="revReflect" style="min-height:90px" placeholder="现在回头看，你真正后悔的是什么？"></textarea>
+    <button class="btn-submit" id="revSubmit">提交应验，生成复盘</button>
+    <div id="revResult"></div>
+  </div>
+
+  <div class="card" id="profilePanel" style="display:none">
+    <div class="panel-head">
+      <h2 class="sec">🧬 我的后悔画像</h2>
+      <button class="panel-close" id="profileClose">×</button>
+    </div>
+    <p class="sec-sub">几次应验之后，AI 开始看清：你这个人，通常会为什么后悔。</p>
+    <div id="profileBody"></div>
+  </div>
+
+  <div class="card" id="mePanel" style="display:none">
+    <div class="panel-head">
+      <h2 class="sec">👤 我的信息</h2>
+      <button class="panel-close" id="meClose">×</button>
+    </div>
+    <p class="sec-sub">填一次，之后每次预演都更懂你是谁，不再靠猜。信息只存在本地 SQLite，随时可清空。</p>
+    <label for="meNickname">怎么称呼你（可选）</label>
+    <input type="text" id="meNickname" placeholder="比如：小林">
+    <div class="values-row">
+      <label for="meAge">年龄段</label>
+      <select id="meAge">
+        <option value="">不填</option>
+        <option>18 岁以下</option><option>18-24</option><option>25-30</option><option>31-40</option><option>40+</option>
+      </select>
+    </div>
+    <div class="values-row">
+      <label for="meRole">身份 / 阶段</label>
+      <select id="meRole">
+        <option value="">不填</option>
+        <option>学生</option><option>初入职场</option><option>职场多年</option><option>自由职业</option><option>创业</option><option>其他</option>
+      </select>
+    </div>
+    <div class="values-row">
+      <label for="meRisk">风险偏好</label>
+      <select id="meRisk">
+        <option value="">不填</option>
+        <option>偏保守</option><option>稳健</option><option>偏激进</option>
+      </select>
+    </div>
+    <div class="values-row">
+      <label for="meEdu">学历</label>
+      <select id="meEdu">
+        <option value="">不填</option>
+        <option>高中及以下</option><option>大专</option><option>本科</option><option>硕士</option><option>博士</option>
+      </select>
+    </div>
+    <div class="values-row">
+      <label for="meMajor">专业 / 方向（可选）</label>
+      <input type="text" id="meMajor" placeholder="比如：计算机、新闻传播、工商管理……">
+    </div>
+    <div class="values-row">
+      <label>性格关键词（可多选）</label>
+      <div class="presets" id="mePersonality">
+        <button class="ptag" data-tag="理性">理性</button>
+        <button class="ptag" data-tag="感性">感性</button>
+        <button class="ptag" data-tag="行动派">行动派</button>
+        <button class="ptag" data-tag="谨慎派">谨慎派</button>
+        <button class="ptag" data-tag="外向">外向</button>
+        <button class="ptag" data-tag="内向">内向</button>
+        <button class="ptag" data-tag="完美主义">完美主义</button>
+        <button class="ptag" data-tag="随遇而安">随遇而安</button>
+      </div>
+    </div>
+    <div class="values-row">
+      <label for="meSkills">技能（逗号分隔，可选）</label>
+      <input type="text" id="meSkills" placeholder="Python、数据分析、写作、英语、项目管理……">
+    </div>
+    <div class="values-row">
+      <label for="meValues">长期最看重的几样（逗号分隔）</label>
+      <input type="text" id="meValues" placeholder="自由、健康、成长、家人……">
+    </div>
+    <div class="values-row">
+      <label>工作经历（可加多条）</label>
+      <div id="workList"></div>
+      <button class="wh-add" id="workAdd">＋ 添加一段经历</button>
+    </div>
+    <div class="values-row">
+      <label for="meStage">当前处境一句话（可选）</label>
+      <textarea id="meStage" style="min-height:70px" placeholder="比如：大厂产品第五年，身体报警，正在考虑转型……"></textarea>
+    </div>
+    <button class="btn-submit" id="meSave">保存我的信息</button>
+    <div style="text-align:right;margin-top:14px"><button id="meClear" class="ar-btn del">清空我的信息</button></div>
+  </div>
+
+  <div class="card">
+    <label for="input">把那个来回拉扯你的决定，原原本本写下来</label>
+    <textarea id="input" placeholder="比如：我在一家大厂做产品经理，工作五年，每天 996，最近连续三个月凌晨两点下班，身体开始报警。我一直想辞职做独立开发，手里有够撑两年的存款，但父母劝我稳定……"></textarea>
+    <div class="values-row">
+      <label for="values">你反复放不下的，究竟是哪几样东西？（可选）</label>
+      <input type="text" id="values" placeholder="自由、健康、安全感……">
+    </div>
+    <div class="presets">
+      <span class="tip">想不好怎么开口？试试：</span>
+      <button class="preset" data-i="0">要不要辞职做自己的事</button>
+      <button class="preset" data-i="1">要不要继续读博</button>
+      <button class="preset" data-i="2">留在大城市还是回老家</button>
+    </div>
+    <div class="values-row">
+      <label for="revisitDays">多久后提醒你回来「应验」？（软提醒，随时可提前回访）</label>
+      <select id="revisitDays">
+        <option value="30" selected>1 个月后</option>
+        <option value="90">3 个月后</option>
+        <option value="180">6 个月后</option>
+      </select>
+    </div>
+    <button class="btn-run" id="run">让两条时间线为我显影</button>
+  </div>
+
+  <div id="error"></div>
+
+  <div id="loading" class="card">
+    <div class="spinner"></div>
+    <div id="stage">正在读懂你真正的两难……</div>
+  </div>
+
+  <div id="skipWrap"><button id="skip">⏩ 跳过动画，直接看结论</button></div>
+  <div id="result"></div>
+
+  <p class="disclaimer">这不是预言，而是基于你的处境与选择结构做的反事实推演。<br>人生真正的走向，仍握在你自己手里。</p>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TONE_CLS = {'庆幸':'good','遗憾':'bad','复杂':'mid','平静':'calm','后怕':'warn'};
+
+const PRESETS = [
+  {text:'我在一家大厂做产品经理，工作五年，年薪40万，但每天996，最近连续三个月凌晨两点下班，身体开始报警。我一直想做独立开发，业余做的小工具有几百个用户。手里有够撑两年的存款，父母身体还行但一直劝我稳定。我28岁，未婚。我纠结要不要辞职，全力做自己的事。', values:'自由、健康、做出真正属于自己的东西'},
+  {text:'我研二在读，导师希望我继续读博，但我对学术没太大热情，读博四五年基本没收入，读出来就业也未必比现在硕士好。家里条件一般，爸妈指望我早点工作分担。我纠结要不要读博。', values:'稳定、早点赚钱、不辜负家人'},
+  {text:'我在上海工作三年做设计，月薪两万但房租吃掉一半，买不起房也没有归属感。老家是三线城市，父母开了个小店，想让我回去考公或帮家里，但机会少工资低。我26岁，纠结要不要回老家。', values:'归属感、稳定、发展空间'},
+];
+
+// ---------- 状态 ----------
+let cancelled = false;
+let timers = [];
+let loadingIv = null;
+let MONO_TEXTS = [];
+let LAST_RESULT = null;
+let REVISIT = null;
+let ME_TAGS = new Set();
+let STREAM = null;
+
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function later(fn, ms){ const id = setTimeout(fn, ms); timers.push(id); return id; }
+
+async function fetchJSON(url, opts){
+  const r = await fetch(url, opts);
+  if(!r.ok){ let d={}; try{ d = await r.json(); }catch(e){} throw new Error(d.detail || ('请求失败 '+r.status)); }
+  return r.json();
+}
+
+// ---------- 静态交互 ----------
+$$('.preset').forEach(btn => btn.addEventListener('click', () => {
+  const p = PRESETS[+btn.dataset.i];
+  $('#input').value = p.text;
+  $('#values').value = p.values;
+}));
+$('#run').addEventListener('click', run);
+$('#skip').addEventListener('click', skipAnim);
+$('#archiveBtn').addEventListener('click', () => {
+  const panel = $('#archivePanel');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  $('#profilePanel').style.display = 'none';
+  $('#revisitPanel').style.display = 'none';
+  if(open) renderArchivePanel();
+});
+$('#profileBtn').addEventListener('click', () => {
+  const panel = $('#profilePanel');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  $('#archivePanel').style.display = 'none';
+  $('#revisitPanel').style.display = 'none';
+  if(open) renderProfilePanel();
+});
+$('#revisitClose').addEventListener('click', () => $('#revisitPanel').style.display = 'none');
+$('#profileClose').addEventListener('click', () => $('#profilePanel').style.display = 'none');
+$('#revA').addEventListener('click', () => setChoice('A'));
+$('#revB').addEventListener('click', () => setChoice('B'));
+$('#revOverall').addEventListener('input', e => { $('#revOverallVal').textContent = e.target.value; });
+$('#revSubmit').addEventListener('click', doRevisit);
+$('#meBtn').addEventListener('click', () => {
+  const panel = $('#mePanel');
+  const open = panel.style.display === 'none';
+  panel.style.display = open ? 'block' : 'none';
+  $('#archivePanel').style.display = 'none';
+  $('#profilePanel').style.display = 'none';
+  $('#revisitPanel').style.display = 'none';
+  if(open) openMePanel();
+});
+$('#meClose').addEventListener('click', () => $('#mePanel').style.display = 'none');
+$('#meSave').addEventListener('click', saveMe);
+$('#meClear').addEventListener('click', clearMe);
+$('#workAdd').addEventListener('click', () => addWorkRow());
+$$('#mePersonality .ptag').forEach(b => b.addEventListener('click', () => {
+  b.classList.toggle('sel');
+  if(b.classList.contains('sel')) ME_TAGS.add(b.dataset.tag); else ME_TAGS.delete(b.dataset.tag);
+}));
+
+// 动态元素（追问按钮/档案操作/追问提交）用事件委托
+document.addEventListener('click', e => {
+  const ask = e.target.closest('.ask-link');
+  if(ask){ prefillAsk(ask); return; }
+  const view = e.target.closest('.ar-btn.view');
+  if(view){ viewArchived(view.dataset.id); return; }
+  const rev = e.target.closest('.ar-btn.revisit');
+  if(rev){ openRevisit(rev.dataset.id); return; }
+  const del = e.target.closest('.ar-btn.del');
+  if(del){ deleteArchived(del.dataset.id); return; }
+  const fqBtn = e.target.closest('#fqBtn');
+  if(fqBtn){ doFollowup(); return; }
+});
+document.addEventListener('keydown', e => {
+  if(e.target && e.target.id === 'fq' && e.key === 'Enter') doFollowup();
+});
+
+function showError(msg){ const e = $('#error'); e.textContent = '⚠ ' + msg; e.style.display = 'block'; }
+function hideError(){ $('#error').style.display = 'none'; }
+
+function setLoading(on){
+  $('#loading').style.display = on ? 'block' : 'none';
+  $('#run').disabled = on;
+  if(on){
+    const stages = [
+      '正在读懂你真正的两难……',
+      '两条平行宇宙正在同时生长：一条你选了 A，一条你选了 B……',
+      '正在称量：哪种后悔，更难逆转……',
+    ];
+    let i = 0;
+    $('#stage').textContent = stages[0];
+    loadingIv = setInterval(() => { i = (i+1)%stages.length; $('#stage').textContent = stages[i]; }, 2400);
+  } else if(loadingIv){
+    clearInterval(loadingIv); loadingIv = null;
+  }
+}
+
+async function run(){
+  const text = $('#input').value.trim();
+  const values = $('#values').value.trim();
+  if(text.length < 10){ showError('把纠结写具体一点（至少 10 个字）'); return; }
+  hideError();
+  cancelled = true; clearTimers();
+  MONO_TEXTS = [];
+  STREAM = {parsed:null, monologues_a:null, monologues_b:null, analysis:null, observer:null, personalization:null, id:null, revisit_due:null};
+  $('#result').style.display = 'none';
+  $('#skipWrap').style.display = 'none';
+  $('#archivePanel').style.display = 'none';
+  $('#profilePanel').style.display = 'none';
+  $('#revisitPanel').style.display = 'none';
+  setLoading(true);
+  try{
+    const resp = await fetch('/echo/stream', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text, values, revisit_days: +$('#revisitDays').value}),
+    });
+    if(!resp.ok){ let d = {}; try{ d = await resp.json(); }catch(e){} throw new Error(d.detail || ('请求失败 '+resp.status)); }
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      buf += decoder.decode(value, {stream:true});
+      let idx;
+      while((idx = buf.indexOf('\n\n')) !== -1){
+        const raw = buf.slice(0, idx); buf = buf.slice(idx+2);
+        if(raw.startsWith('data: ')){
+          handleStreamEvent(JSON.parse(raw.slice(6)));
+        }
+      }
+    }
+  }catch(e){ showError(e.message); }
+  finally{ setLoading(false); }
+}
+
+// ---------- 流式渲染 ----------
+const SEC_ORDER = ['summary','intel','universe','observer','risk','personalization','values','insights','rec','chat'];
+
+function beginStreamResult(){
+  cancelled = false;
+  $('#result').innerHTML = SEC_ORDER.map(k=>`<div data-sec="${k}"></div>`).join('');
+  $('#result').style.display = 'block';
+  $('#skipWrap').style.display = 'none';
+}
+
+function renderSection(key, html){
+  const el = $('#result').querySelector(`[data-sec="${key}"]`);
+  if(!el || el.dataset.filled) return;
+  el.innerHTML = html;
+  el.dataset.filled = '1';
+  requestAnimationFrame(() => {
+    el.querySelectorAll('.reveal').forEach(c => c.classList.add('in'));
+    el.querySelectorAll('.fill').forEach(f => f.style.width = (f.dataset.w||0)+'%');
+  });
+}
+
+function startMonologues(){
+  $$('#result .mono-text').forEach(el => {
+    if(el.dataset.typed) return;
+    el.dataset.typed = '1';
+    el.textContent = '';
+    typewrite(el, MONO_TEXTS[+el.dataset.idx] || '');
+  });
+}
+
+function handleStreamEvent(evt){
+  if(evt.stage === 'error'){ showError(evt.message); return; }
+  if(evt.stage === 'parsed'){
+    STREAM.parsed = evt.parsed;
+    $('#loading').style.display = 'none';
+    if(loadingIv){ clearInterval(loadingIv); loadingIv = null; }
+    beginStreamResult();
+    renderSection('summary', summaryCardHTML(STREAM));
+  }
+  else if(evt.stage === 'intel'){ STREAM.intel = evt.intel; renderSection('intel', intelCardHTML(STREAM)); }
+  else if(evt.stage === 'monologue_a'){ STREAM.monologues_a = evt.monologues_a; }
+  else if(evt.stage === 'monologue_b'){
+    STREAM.monologues_b = evt.monologues_b;
+    renderSection('universe', universeCardHTML(STREAM));
+    startMonologues();
+  }
+  else if(evt.stage === 'analysis'){
+    STREAM.analysis = evt.analysis;
+    renderSection('risk', riskCardHTML(STREAM));
+    renderSection('values', valueCardHTML(STREAM));
+    renderSection('insights', insightsCardHTML(STREAM));
+    renderSection('rec', recCardHTML(STREAM));
+  }
+  else if(evt.stage === 'observer'){
+    STREAM.observer = evt.observer;
+    renderSection('observer', observerCardHTML(STREAM));
+  }
+  else if(evt.stage === 'done'){
+    STREAM.id = evt.id; STREAM.revisit_due = evt.revisit_due; STREAM.personalization = evt.personalization;
+    renderSection('personalization', personalizationCardHTML(STREAM));
+    renderSection('chat', chatCardHTML());
+    LAST_RESULT = STREAM;
+    updateArchiveCount();
+    $('#result').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
+// ---------- 渲染 ----------
+function render(d, save=true){
+  cancelled = false;
+  clearTimers();
+  MONO_TEXTS = [];
+  LAST_RESULT = d;
+  $('#result').innerHTML = buildHTML(d);
+  $('#result').style.display = 'block';
+  $('#skipWrap').style.display = 'block';
+  if(save){ updateArchiveCount(); }
+  $('#result').scrollIntoView({behavior:'smooth', block:'start'});
+
+  $$('#result [data-step]').forEach(el => {
+    const t = 150 + (+el.dataset.step) * 380;
+    later(() => {
+      el.classList.add('in');
+      Array.from(el.querySelectorAll('.fill')).forEach(f => f.style.width = (f.dataset.w || 0) + '%');
+    }, t);
+  });
+
+  $$('#result .mono-text').forEach(el => {
+    const idx = +el.dataset.idx;
+    const full = MONO_TEXTS[idx] || '';
+    const rowStep = 2 + Math.floor(idx / 2);
+    el.textContent = '';
+    later(() => typewrite(el, full), 150 + rowStep * 380 + 250);
+  });
+}
+
+function typewrite(el, text){
+  let i = 0;
+  (function step(){
+    if(cancelled){ el.textContent = text; return; }
+    el.textContent = text.slice(0, ++i);
+    if(i < text.length){ later(step, 17); }
+  })();
+}
+
+function skipAnim(){
+  cancelled = true;
+  clearTimers();
+  $$('#result [data-step]').forEach(el => {
+    el.classList.add('in');
+    Array.from(el.querySelectorAll('.fill')).forEach(f => f.style.width = (f.dataset.w || 0) + '%');
+  });
+  $$('#result .mono-text').forEach(el => el.textContent = MONO_TEXTS[+el.dataset.idx] || '');
+  $('#skipWrap').style.display = 'none';
+}
+
+// ---------- 构建 HTML ----------
+function summaryCardHTML(d){
+  const p = d.parsed || {};
+  const A = p.option_a || {}, B = p.option_b || {};
+  return `<div class="card reveal" data-step="0">
+    <div class="sum-title">「${esc(p.decision_title)}」</div>
+    <div class="sum-opts">
+      <div class="opt a"><span class="opt-tag">路径 A</span><b>${esc(A.label)}</b><span class="opt-line">${esc(A.one_line)}</span></div>
+      <div class="opt-vs">VS</div>
+      <div class="opt b"><span class="opt-tag">路径 B</span><b>${esc(B.label)}</b><span class="opt-line">${esc(B.one_line)}</span></div>
+    </div>
+    <div class="sum-values">你最看重：${(p.user_values||[]).map(v=>`<span class="chip">${esc(v)}</span>`).join('')}</div>
+    ${assumpHTML(p.assumptions)}
+  </div>`;
+}
+
+function universeCardHTML(d){
+  return `<div class="card reveal" data-step="1">
+    <h2 class="sec">🪞 两条平行宇宙</h2>
+    <p class="sec-sub">后悔预演：假设你走了这条路，最可能以什么方式后悔</p>
+    ${universeHTML(d)}
+  </div>`;
+}
+
+function observerCardHTML(d){
+  return `<div class="card reveal" data-step="5">
+    <h2 class="sec">👁 旁观者的一眼</h2>
+    <p class="sec-sub">一个最了解你、却从不站队的人，说你没敢说出口的话</p>
+    ${observerHTML(d)}
+  </div>`;
+}
+
+function riskCardHTML(d){
+  return `<div class="card reveal" data-step="6">
+    <h2 class="sec">⚖️ 后悔的重量</h2>
+    <p class="sec-sub">分数越高，走这条路越可能在这件事上后悔</p>
+    ${riskHTML(d)}
+  </div>`;
+}
+
+function valueCardHTML(d){
+  return `<div class="card reveal" data-step="7">
+    <h2 class="sec">💎 你最怕失去的，两条路各自给得起吗</h2>
+    <p class="sec-sub">0-10 分，越高越给得起</p>
+    ${valueHTML(d)}
+  </div>`;
+}
+
+function insightsCardHTML(d){
+  const an = d.analysis || {};
+  return `<div class="card reveal" data-step="8">
+    <h2 class="sec">🔍 独白背后的话</h2>
+    <ul class="insights">${(an.key_insights||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  </div>`;
+}
+
+function recCardHTML(d){
+  return `<div class="card rec reveal" data-step="9">
+    <h2 class="sec">🎯 如果今天非要做决定</h2>
+    ${recHTML(d)}
+  </div>`;
+}
+
+function chatCardHTML(){
+  return `<div class="card reveal" data-step="10">
+    <h2 class="sec">💬 还想追问</h2>
+    <p class="sec-sub">点任意一段独白下的「追问这段」，或直接问我</p>
+    <div id="chat"></div>
+    <div class="fq-row">
+      <input type="text" id="fq" placeholder="比如：如果最坏的情况发生，我该怎么自救？">
+      <button id="fqBtn">追问</button>
+    </div>
+  </div>`;
+}
+
+function buildHTML(d){
+  const note = d.id
+    ? `<div class="assump" style="margin-bottom:16px">💾 这次预演已存入「决策档案」，回访提醒设在 <b>${esc(String(d.revisit_due||'').slice(0,10))}</b>。到点回来，或在档案里提前点「回访」，让镜子看看它当初说中了多少。</div>`
+    : '';
+  return note
+    + summaryCardHTML(d)
+    + intelCardHTML(d)
+    + universeCardHTML(d)
+    + observerCardHTML(d)
+    + riskCardHTML(d)
+    + personalizationCardHTML(d)
+    + valueCardHTML(d)
+    + insightsCardHTML(d)
+    + recCardHTML(d)
+    + chatCardHTML();
+}
+
+function assumpHTML(as){
+  if(!as || !as.length) return '';
+  return `<div class="assump"><b>🤔 我基于你的描述做了这些假设</b>（说错了，换种说法再来一次）<br>${as.map(x=>'· '+esc(x)).join('<br>')}</div>`;
+}
+
+function universeHTML(d){
+  const p = d.parsed || {};
+  const A = p.option_a || {}, B = p.option_b || {};
+  const ma = (d.monologues_a || {}).monologues || [];
+  const mb = (d.monologues_b || {}).monologues || [];
+  const rows = [0,1,2].map(i => `
+    <div class="u-row reveal" data-step="${2+i}">
+      <div class="u-time">${esc((ma[i]||{}).horizon || '')}</div>
+      ${monoHTML('a', ma[i])}
+      ${monoHTML('b', mb[i])}
+    </div>`).join('');
+  return `
+    <div class="universe">
+      <div class="u-head">
+        <div class="u-spacer"></div>
+        <div class="u-col-title a">路径 A · ${esc(A.label)}<div class="u-col-sub">${esc(A.one_line)}</div></div>
+        <div class="u-col-title b">路径 B · ${esc(B.label)}<div class="u-col-sub">${esc(B.one_line)}</div></div>
+      </div>
+      ${rows}
+    </div>`;
+}
+
+function monoHTML(cls, m){
+  m = m || {};
+  const idx = MONO_TEXTS.length;
+  MONO_TEXTS.push(m.text || '');
+  const tone = TONE_CLS[m.tone] || 'calm';
+  const path = cls === 'a' ? 'A' : 'B';
+  return `
+    <div class="mono-card ${cls}">
+      <div class="mono-top"><span class="horizon ${cls}">${esc(m.horizon)}</span><span class="tone tone-${tone}">${esc(m.tone)}</span></div>
+      <div class="mono-headline">${esc(m.headline)}</div>
+      <div class="mono-text" data-idx="${idx}"></div>
+      ${m.cost_tag ? `<div class="cost-tag">这段后悔背后的代价：<span class="pill">${esc(m.cost_tag)}</span></div>` : ''}
+      <button class="ask-link" data-path="${path}" data-horizon="${esc(m.horizon)}" data-cost="${esc(m.cost_tag||'')}">追问这段 →</button>
+    </div>`;
+}
+
+function personalizationCardHTML(d){
+  const p = d.personalization || {};
+  if(!p.n) return '';
+  const up = (p.under_predicted||[]).map(x=>`「${esc(x.dim)}」+${x.avg_delta}`).join('、');
+  const down = (p.over_predicted||[]).map(x=>`「${esc(x.dim)}」${x.avg_delta}`).join('、');
+  const lines = [`你已应验 ${p.n} 次 · 平均预测误差 ${p.mae_avg ?? '—'} 分 · ${esc(p.tendency||'')}`];
+  if(up) lines.push(`调高权重：${up}`);
+  if(down) lines.push(`调低权重：${down}`);
+  return `<div class="card reveal" data-step="6.5">
+    <h2 class="sec">🧬 你的后悔画像，校准了这次称量</h2>
+    <p class="sec-sub">不是每次从零开始——它带着对你这个人的记忆</p>
+    <div class="prof-note">${lines.map(s=>'· '+s).join('<br>')}</div>
+  </div>`;
+}
+
+function intelCardHTML(d){
+  const intel = d.intel || {};
+  if(intel.enabled === false) return '';
+  const items = intel.items || [];
+  if(!items.length) return '';
+  const body = items.map(it => {
+    const rs = it.results || [];
+    if(!rs.length) return '';
+    const rows = rs.slice(0,3).map(r => {
+      const link = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+      const meta = [r.site_name, (r.date||'').slice(0,10)].filter(Boolean).join(' · ');
+      const txt = r.summary || r.snippet || '';
+      return `<div class="intel-item"><div class="intel-title">${link}${meta?`<span class="intel-meta">${esc(meta)}</span>`:''}</div>${txt?`<div class="intel-snip">${esc(txt)}</div>`:''}</div>`;
+    }).join('');
+    return `<div class="intel-q">🔎 ${esc(it.query)}</div>${rows}`;
+  }).join('');
+  if(!body) return '';
+  return `<div class="card reveal" data-step="0.5">
+    <h2 class="sec">🌐 本次预演参考的行业情报</h2>
+    <p class="sec-sub">联网检索到的当前真实信息，用于锚定处境（非预言）</p>
+    ${body}
+    <div class="intel-note">以上为公开信息快照，可能过时或有偏；仅供参考，不构成预测。</div>
+  </div>`;
+}
+
+function observerHTML(d){
+  const o = d.observer || {};
+  if(!o.observer_text && !o.blind_spot && !o.real_question) return '<div class="empty">（无）</div>';
+  return `
+    <div class="obs-text">“${esc(o.observer_text)}”</div>
+    ${o.blind_spot ? `<div class="obs-blind">🕳 你的盲区：${esc(o.blind_spot)}</div>` : ''}
+    ${o.real_question ? `<div class="obs-q">❓ 你真正该问自己的：${esc(o.real_question)}</div>` : ''}`;
+}
+
+function radarSVG(dims, aVals, bVals){
+  const n = dims.length;
+  if(!n) return '';
+  const W=500, H=380, cx=W/2, cy=H/2, R=132;
+  const ang = i => -Math.PI/2 + i*(2*Math.PI/n);
+  const pt = (i, v) => { const r = R*(v/10); return [cx + r*Math.cos(ang(i)), cy + r*Math.sin(ang(i))]; };
+  const poly = vals => dims.map((_,i) => pt(i, vals[i]||0).map(x=>+x.toFixed(1)).join(',')).join(' ');
+  let rings='', axes='', labels='';
+  [2.5,5,7.5,10].forEach(v => { rings += `<polygon points="${poly(dims.map(()=>v))}" fill="none" stroke="#24304d" stroke-width="1"/>`; });
+  dims.forEach((d,i)=>{
+    const [x,y] = pt(i,10);
+    axes += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#24304d"/>`;
+    const [lx,ly] = pt(i,11.3);
+    const anchor = lx < cx-8 ? 'end' : lx > cx+8 ? 'start' : 'middle';
+    labels += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#8b97b8" font-size="12.5" text-anchor="${anchor}" dominant-baseline="middle">${esc(d)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="radar" role="img" aria-label="后悔风险雷达图">
+    ${rings}${axes}
+    <polygon points="${poly(bVals)}" fill="rgba(245,158,11,.20)" stroke="#f59e0b" stroke-width="2"/>
+    <polygon points="${poly(aVals)}" fill="rgba(34,211,238,.20)" stroke="#22d3ee" stroke-width="2"/>
+    ${labels}
+  </svg>`;
+}
+
+function riskHTML(d){
+  const an = d.analysis || {}, p = d.parsed || {};
+  const dims = an.regret_dimensions || [];
+  const a = an.option_a_risks || [], b = an.option_b_risks || [];
+  const legend = dims.map((dim,i)=>`<span class="rl-item"><span class="rl-dim">${esc(dim)}</span><b class="a">A ${a[i] ?? 0}</b> · <b class="b">B ${b[i] ?? 0}</b></span>`).join('');
+  return `
+    <div class="legend"><span><span class="dot a"></span>${esc((p.option_a||{}).label||'A')}的后悔风险</span><span><span class="dot b"></span>${esc((p.option_b||{}).label||'B')}的后悔风险</span></div>
+    ${dims.length ? radarSVG(dims, a, b) : ''}
+    <div class="radar-legend">${legend}</div>
+    ${an.irreversibility ? `<div class="irrev">🧭 ${esc(an.irreversibility)}</div>` : ''}`;
+}
+
+function valueHTML(d){
+  const an = d.analysis || {}, p = d.parsed || {};
+  const vr = an.value_realization || [];
+  const rows = vr.map(v => `
+    <div class="val-row">
+      <div class="val-name">${esc(v.value)}</div>
+      <div class="val-side">
+        <div class="bar"><div class="fill a" data-w="${(v.a_score||0)*10}"></div></div>
+        <span class="val-score a">${esc(v.a_score ?? '')}</span>
+        <div class="val-note">${esc(v.note_a)}</div>
+      </div>
+      <div class="val-side">
+        <div class="bar"><div class="fill b" data-w="${(v.b_score||0)*10}"></div></div>
+        <span class="val-score b">${esc(v.b_score ?? '')}</span>
+        <div class="val-note">${esc(v.note_b)}</div>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="legend"><span><span class="dot a"></span>${esc((p.option_a||{}).label||'A')}</span><span><span class="dot b"></span>${esc((p.option_b||{}).label||'B')}</span></div>
+    ${rows}
+    ${an.value_weighting ? `<div class="weighting">⚖ ${esc(an.value_weighting)}</div>` : ''}`;
+}
+
+function recHTML(d){
+  const r = d.analysis.recommendation || {}, p = d.parsed || {};
+  let leanText, leanCls;
+  if(r.lean === 'A'){ leanText = '路径 A · ' + ((p.option_a||{}).label||'A'); leanCls = 'a'; }
+  else if(r.lean === 'B'){ leanText = '路径 B · ' + ((p.option_b||{}).label||'B'); leanCls = 'b'; }
+  else { leanText = r.lean || '条件式'; leanCls = 'cond'; }
+  return `
+    <div class="rec-lean">倾向选择：<span class="lean-badge ${leanCls}">${esc(leanText)}</span></div>
+    <div class="rec-reason">${esc(r.reason)}</div>
+    <div class="rec-grid">
+      <div class="rec-item"><div class="rec-k">触发条件</div><div>${esc(r.trigger_condition)}</div></div>
+      <div class="rec-item"><div class="rec-k">这周就能做的最小一步</div><div>${esc(r.one_line_action)}</div></div>
+    </div>`;
+}
+
+// ---------- 决策档案（服务端持久化） ----------
+async function updateArchiveCount(){
+  try{ const d = await fetchJSON('/archive'); const n = (d.items||[]).length; $('#archiveCount').textContent = n ? `(${n})` : ''; }
+  catch(e){}
+}
+async function renderArchivePanel(){
+  const list = $('#archiveList');
+  list.innerHTML = '<div class="empty">加载中……</div>';
+  try{
+    const d = await fetchJSON('/archive');
+    const items = d.items || [];
+    updateArchiveCount();
+    if(!items.length){ list.innerHTML = '<div class="empty">还没有预演记录。先去显影一次你的决定吧。</div>'; return; }
+    list.innerHTML = items.map(it => {
+      const done = it.status === 'revisited';
+      const st = done ? '<span class="st st-done">已应验</span>' : '<span class="st st-pending">待应验</span>';
+      const due = done
+        ? '回访于 ' + esc(String(it.revisited_at||'').slice(0,16).replace('T',' '))
+        : '回访提醒 ' + esc(String(it.revisit_due||'').slice(0,10));
+      const revBtn = done ? '' : `<button class="ar-btn revisit" data-id="${it.id}">回访</button>`;
+      return `
+      <div class="archive-item">
+        <div class="ar-title">「${esc(it.title)}」${st}</div>
+        <div class="ar-meta">${esc(String(it.created_at||'').slice(0,16).replace('T',' '))} · ${esc(it.option_a)} vs ${esc(it.option_b)}<br><span class="ar-due">${due}</span></div>
+        <button class="ar-btn view" data-id="${it.id}">查看</button>
+        ${revBtn}
+        <button class="ar-btn del" data-id="${it.id}">删除</button>
+      </div>`;
+    }).join('');
+  }catch(e){ list.innerHTML = '<div class="empty">⚠ '+esc(e.message)+'</div>'; }
+}
+async function viewArchived(id){
+  try{
+    const rec = await fetchJSON('/archive/'+id);
+    $('#archivePanel').style.display = 'none';
+    render(rec.result, false);
+    skipAnim();
+    if(rec.status === 'revisited'){
+      const box = document.createElement('div');
+      box.className = 'card';
+      box.innerHTML = '<h2 class="sec">🔮 应验结果</h2>' + scorecardHTML(rec.accuracy, rec.summary);
+      $('#result').appendChild(box);
+      later(() => box.scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+    }
+  }catch(e){ showError(e.message); }
+}
+async function deleteArchived(id){
+  try{ await fetchJSON('/archive/'+id, {method:'DELETE'}); renderArchivePanel(); updateArchiveCount(); }
+  catch(e){ showError(e.message); }
+}
+
+// ---------- 后悔应验 ----------
+function setChoice(p){
+  REVISIT.chosen = p;
+  $('#revA').className = p === 'A' ? 'on-a' : '';
+  $('#revB').className = p === 'B' ? 'on-b' : '';
+}
+async function openRevisit(id){
+  try{
+    const rec = await fetchJSON('/archive/'+id);
+    REVISIT = { id, title: rec.title, optionA: rec.option_a, optionB: rec.option_b,
+                dims: ((rec.result||{}).analysis||{}).regret_dimensions || [], chosen: 'A' };
+    $('#revisitTitle').textContent = '「'+rec.title+'」— 当初预演的两条路，现在应验了吗？';
+    $('#revA').textContent = 'A · ' + rec.option_a;
+    $('#revB').textContent = 'B · ' + rec.option_b;
+    setChoice('A');
+    $('#revOverall').value = 5; $('#revOverallVal').textContent = '5';
+    $('#revSwitch').checked = false;
+    $('#revLean').value = '';
+    $('#revReflect').value = '';
+    $('#revResult').innerHTML = '';
+    $('#revDims').innerHTML = REVISIT.dims.map(dim => `
+      <div class="slider-row">
+        <span class="slider-name">${esc(dim)}</span>
+        <input type="range" class="dim-slider" data-dim="${esc(dim)}" min="0" max="10" step="1" value="5">
+        <span class="slider-val">5</span>
+      </div>`).join('');
+    $$('#revDims input[type=range]').forEach(sl => sl.addEventListener('input', e => { e.target.nextElementSibling.textContent = e.target.value; }));
+    $('#archivePanel').style.display = 'none';
+    $('#revisitPanel').style.display = 'block';
+    later(() => $('#revisitPanel').scrollIntoView({behavior:'smooth', block:'start'}), 50);
+  }catch(e){ showError(e.message); }
+}
+async function doRevisit(){
+  if(!REVISIT) return;
+  const scores = {};
+  $$('#revDims input[type=range]').forEach(sl => scores[sl.dataset.dim] = +sl.value);
+  const btn = $('#revSubmit');
+  btn.disabled = true; btn.textContent = '正在生成复盘……';
+  try{
+    const d = await fetchJSON('/archive/'+REVISIT.id+'/revisit', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        chosen_path: REVISIT.chosen,
+        overall_regret: +$('#revOverall').value,
+        regret_scores: scores,
+        would_switch: $('#revSwitch').checked,
+        regret_lean: $('#revLean').value,
+        reflection: $('#revReflect').value.trim(),
+      }),
+    });
+    $('#revResult').innerHTML = scorecardHTML(d.scorecard, d.summary) + profileTeaserHTML(d.profile);
+    later(() => $('#revResult').scrollIntoView({behavior:'smooth', block:'nearest'}), 50);
+  }catch(e){ showError(e.message); }
+  finally{ btn.disabled = false; btn.textContent = '提交应验，生成复盘'; }
+}
+
+function scorecardHTML(sc, summary){
+  sc = sc || {};
+  const hit = sc.hit ? '<span class="hit-true">命中</span>' : '<span class="hit-false">未命中</span>';
+  const rows = (sc.deltas||[]).map(x => {
+    const cls = x.delta > 0 ? 'pos' : (x.delta < 0 ? 'neg' : '');
+    const sign = x.delta > 0 ? '+' : '';
+    return `<div class="delta-row"><span class="dim">${esc(x.dim)}</span><span class="nums"><span class="pred">预测 ${x.predicted}</span><span class="act">实际 ${x.actual}</span> <span class="delta ${cls}">${sign}${x.delta}</span></span></div>`;
+  }).join('');
+  return `
+    <div class="scard">
+      <h3>📊 应验计分卡</h3>
+      <div class="scard-stats">
+        <div class="scard-stat"><span class="k">平均误差 MAE</span><b>${sc.mae ?? '—'}</b></div>
+        <div class="scard-stat"><span class="k">最痛维度</span><b>${hit}</b></div>
+        <div class="scard-stat"><span class="k">预测整体</span><b>${sc.predicted_overall ?? '—'}</b></div>
+        <div class="scard-stat"><span class="k">实际整体</span><b>${sc.actual_overall ?? '—'}</b></div>
+      </div>
+      ${rows}
+    </div>
+    <div class="scard">
+      <h3>🪞 镜的复盘</h3>
+      <div class="obs-text" style="border-left-color:var(--mid)">${esc(summary||'')}</div>
+    </div>`;
+}
+
+// ---------- 后悔画像 ----------
+function profileStatsHTML(p){
+  return `
+    <div class="prof-stats">
+      <div class="scard-stat"><span class="k">已应验</span><b>${p.n} 次</b></div>
+      <div class="scard-stat"><span class="k">平均误差</span><b>${p.mae_avg ?? '—'}</b></div>
+      <div class="scard-stat"><span class="k">命中率</span><b>${p.hit_rate == null ? '—' : Math.round(p.hit_rate*100)+'%'}</b></div>
+      <div class="scard-stat"><span class="k">后悔倾向</span><b style="font-size:14px">${esc(p.tendency||'')}</b></div>
+    </div>`;
+}
+function profileTeaserHTML(p){
+  if(!p || !p.n) return '';
+  return `<div class="scard"><h3>🧬 你的后悔画像（已更新）</h3>${profileStatsHTML(p)}</div>`;
+}
+async function renderProfilePanel(){
+  const body = $('#profileBody');
+  body.innerHTML = '<div class="empty">加载中……</div>';
+  try{
+    const p = await fetchJSON('/profile');
+    if(!p.n){ body.innerHTML = '<div class="empty">还没有应验记录。做完一次预演并回访后，画像会在这里生长出来。</div>'; return; }
+    const dims = (p.dimensions||[]).map(x => `
+      <div class="prof-dim">
+        <div class="v">${esc(x.dim)}</div>
+        <div class="bar"><div class="fill" data-w="${(x.avg_actual||0)*10}"></div></div>
+        <div class="v">${x.avg_actual} 分 · ${x.count}次</div>
+      </div>`).join('');
+    const under = (p.under_predicted||[]).map(x=>`<span class="prof-tag under">「${esc(x.dim)}」实际更重 +${x.avg_delta}</span>`).join('');
+    const over = (p.over_predicted||[]).map(x=>`<span class="prof-tag over">「${esc(x.dim)}」比预测轻 ${x.avg_delta}</span>`).join('');
+    const lc = p.lean_counts || {};
+    const leanText = (lc.action||lc.inaction||lc.mixed||lc.none)
+      ? `为做过的事后悔 ×${lc.action||0} · 为没做的事后悔 ×${lc.inaction||0} · 两者都有 ×${lc.mixed||0} · 基本不悔 ×${lc.none||0}`
+      : '';
+    body.innerHTML = `
+      ${profileStatsHTML(p)}
+      ${leanText ? `<div class="prof-note"><b>后悔方向</b><br>${leanText}</div>` : ''}
+      <h3 style="margin:4px 0 10px;font-size:15px;color:var(--muted)">你最常为什么后悔（实际后悔分）</h3>
+      ${dims}
+      ${under||over ? `<div class="prof-note"><b>预测校准</b><br>${under}${over}</div>` : ''}
+      <div class="prof-note">🧭 这些偏差会在下一次预演的「后悔称量」里被自动纳入——对「实际更重」的维度调高权重。这就是这台镜子越用越懂你的方式。</div>`;
+    requestAnimationFrame(() => $$('#profileBody .fill').forEach(f => f.style.width = (f.dataset.w||0)+'%'));
+  }catch(e){ body.innerHTML = '<div class="empty">⚠ '+esc(e.message)+'</div>'; }
+}
+
+// ---------- 追问 ----------
+function prefillAsk(btn){
+  const h = btn.dataset.horizon || '', c = btn.dataset.cost || '';
+  const fq = $('#fq');
+  if(!fq) return;
+  fq.value = `关于「${h}${c ? ' · ' + c : ''}」这段，我想再问深一点：`;
+  fq.focus();
+  fq.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+async function doFollowup(){
+  const inp = $('#fq');
+  if(!inp || !LAST_RESULT) return;
+  const q = inp.value.trim();
+  if(!q) return;
+  const chat = $('#chat');
+  chat.insertAdjacentHTML('beforeend', `<div class="q">你：${esc(q)}</div><div class="a thinking">镜：正在想……</div>`);
+  inp.value = '';
+  try{
+    const r = await fetch('/followup', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({context: LAST_RESULT, question: q}),
+    });
+    if(!r.ok){ let d = {}; try{ d = await r.json(); }catch(e){} throw new Error(d.detail || ('请求失败 ' + r.status)); }
+    const data = await r.json();
+    const t = chat.querySelector('.a.thinking');
+    if(t) t.outerHTML = `<div class="a">镜：${esc(data.answer)}</div>`;
+  }catch(e){
+    const t = chat.querySelector('.a.thinking');
+    if(t) t.outerHTML = `<div class="a err">⚠ ${esc(e.message)}</div>`;
+  }
+}
+
+// ---------- 我的信息 ----------
+function workRowHTML(w){
+  w = w || {};
+  return `
+    <div class="wh-item">
+      <div class="wh-grid">
+        <input class="wh-company" placeholder="公司 / 机构" value="${esc(w.company||'')}">
+        <input class="wh-title" placeholder="职位" value="${esc(w.title||'')}">
+        <input class="wh-duration" placeholder="时长" value="${esc(w.duration||'')}">
+        <button class="wh-del" title="删除">×</button>
+        <input class="wh-note" placeholder="一句话：做了什么 / 为什么离开（可选）" value="${esc(w.note||'')}">
+      </div>
+    </div>`;
+}
+function addWorkRow(w){
+  const div = document.createElement('div');
+  div.innerHTML = workRowHTML(w);
+  div.querySelector('.wh-del').addEventListener('click', () => div.remove());
+  $('#workList').appendChild(div.firstElementChild);
+}
+function collectWork(){
+  return Array.from($$('#workList .wh-item')).map(it => ({
+    company: it.querySelector('.wh-company').value.trim(),
+    title: it.querySelector('.wh-title').value.trim(),
+    duration: it.querySelector('.wh-duration').value.trim(),
+    note: it.querySelector('.wh-note').value.trim(),
+  })).filter(w => w.company || w.title);
+}
+async function openMePanel(){
+  $('#mePanel').scrollIntoView({behavior:'smooth', block:'start'});
+  try{
+    const p = await fetchJSON('/me');
+    $('#meNickname').value = p.nickname || '';
+    $('#meAge').value = p.age_range || '';
+    $('#meRole').value = p.role || '';
+    $('#meRisk').value = p.risk || '';
+    $('#meEdu').value = p.education || '';
+    $('#meMajor').value = p.major || '';
+    ME_TAGS = new Set(p.personality || []);
+    $$('#mePersonality .ptag').forEach(b => b.classList.toggle('sel', ME_TAGS.has(b.dataset.tag)));
+    $('#meSkills').value = (p.skills || []).join('、');
+    $('#meValues').value = (p.stable_values || []).join('、');
+    $('#meStage').value = p.stage || '';
+    $('#workList').innerHTML = '';
+    (p.work_history || []).forEach(w => addWorkRow(w));
+    if(!(p.work_history || []).length) addWorkRow();
+  }catch(e){}
+}
+async function saveMe(){
+  const btn = $('#meSave');
+  btn.disabled = true;
+  try{
+    await fetchJSON('/me', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        nickname: $('#meNickname').value.trim(),
+        age_range: $('#meAge').value,
+        role: $('#meRole').value,
+        risk: $('#meRisk').value,
+        education: $('#meEdu').value,
+        major: $('#meMajor').value.trim(),
+        personality: Array.from(ME_TAGS),
+        skills: $('#meSkills').value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean),
+        stable_values: $('#meValues').value.split(/[,，、\n]/).map(s=>s.trim()).filter(Boolean),
+        work_history: collectWork(),
+        stage: $('#meStage').value.trim(),
+      }),
+    });
+    btn.textContent = '已保存 ✓';
+    setTimeout(()=>{ btn.textContent = '保存我的信息'; }, 1500);
+    updateMeBadge();
+  }catch(e){ showError(e.message); }
+  finally{ btn.disabled = false; }
+}
+async function clearMe(){
+  try{
+    await fetchJSON('/me', {method:'DELETE'});
+    $('#meNickname').value=''; $('#meAge').value=''; $('#meRole').value=''; $('#meRisk').value='';
+    $('#meEdu').value=''; $('#meMajor').value=''; $('#meSkills').value=''; $('#meValues').value=''; $('#meStage').value='';
+    ME_TAGS.clear(); $$('#mePersonality .ptag').forEach(b=>b.classList.remove('sel'));
+    $('#workList').innerHTML=''; addWorkRow();
+    updateMeBadge();
+  }catch(e){ showError(e.message); }
+}
+async function updateMeBadge(){
+  try{
+    const p = await fetchJSON('/me');
+    const filled = !!(p.nickname || p.age_range || p.role || p.risk || p.education || p.major
+      || (p.personality||[]).length || (p.skills||[]).length || (p.stable_values||[]).length
+      || (p.work_history||[]).length || p.stage);
+    $('#meBtn').textContent = filled ? '👤 我的信息' : '👤 我的信息 · 未填';
+  }catch(e){}
+}
+
+// 启动时刷新档案计数
+updateArchiveCount();
+updateMeBadge();
+</script>
+</body>
+</html>
